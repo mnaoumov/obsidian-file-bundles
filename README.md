@@ -34,7 +34,7 @@ An HTML page and the assets it loads, a note and the images pasted into it, a sc
 
 A copy of the vault ships with every release. You can access it via any of the following:
 
-1. Running the **`File Bundles`: Open demo vault** command, on desktop. The command is not available on mobile, so use the next option there.
+1. Running the `File Bundles: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
 2. Downloading `file-bundles-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-file-bundles/releases). It unzips into a single `file-bundles-demo-vault-<version>` folder.
 3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
 
@@ -67,11 +67,11 @@ Every path is explicitly relative (`./`, travels with the main file) or rooted (
 
 Moving and renaming need no command: a bundle follows its main file. Five commands cover the rest, with locking, deleting and creating a sidecar also on the File Explorer's context menu:
 
-- **`File Bundles`: Show the bundle the active file belongs to**
-- **`File Bundles`: Lock or unlock the bundle the active file belongs to**
-- **`File Bundles`: Delete the bundle the active file belongs to**
-- **`File Bundles`: Duplicate the bundle the active file belongs to**
-- **`File Bundles`: Create a bundle sidecar note for the active file**: on a file that is not a note and belongs to no bundle, creates `<name> bundle.md` beside it, declaring it as the main file, and opens it so you can add `files` and `folders`.
+- `File Bundles: Show the bundle the active file belongs to`
+- `File Bundles: Lock or unlock the bundle the active file belongs to`
+- `File Bundles: Delete the bundle the active file belongs to`
+- `File Bundles: Duplicate the bundle the active file belongs to`
+- `File Bundles: Create a bundle sidecar note for the active file`: on a file that is not a note and belongs to no bundle, creates `<name> bundle.md` beside it, declaring it as the main file, and opens it so you can add `files` and `folders`.
 
 ## See also
 
@@ -129,7 +129,7 @@ Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set u
 
 Open issues through the [issue forms](https://github.com/mnaoumov/obsidian-file-bundles/issues/new/choose), not as blank issues.
 
-To report a bug from inside Obsidian, run the **`File Bundles`: Report a bug** command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in.
+To report a bug from inside Obsidian, run the `File Bundles: Report a bug` command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in.
 
 Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/obsidian-file-bundles/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the plugin version, the Obsidian version and your operating system.
 

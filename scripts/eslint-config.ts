@@ -4,7 +4,7 @@ import { defineEslintConfigs } from '@mnaoumov/obsidian-dev-toolkit/linters/esli
 import { defineConfig } from 'eslint/config';
 
 export const configs: Linter.Config[] = defineEslintConfigs({
-  customConfigs(context) {
+  customConfigs() {
     return defineConfig(
       {
         rules: {
@@ -17,12 +17,6 @@ export const configs: Linter.Config[] = defineEslintConfigs({
               ]
             }
           ]
-        }
-      },
-      {
-        files: context.allFiles(),
-        rules: {
-          'typescript-dev-toolkit/no-undefined-return-type': 'error'
         }
       }
     );

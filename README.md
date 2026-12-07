@@ -2,76 +2,86 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-file-bundles)](https://github.com/mnaoumov/obsidian-file-bundles/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27file-bundles%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/file-bundles) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-file-bundles?label=Obsidian)](https://github.com/mnaoumov/obsidian-file-bundles/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-file-bundles)
 
-An HTML page and the assets it loads, a note and the images pasted into it, a scanned invoice and the note describing it — these are one thing to you and several files to Obsidian. Move the main file and the rest stay behind. Delete it and they are orphaned. This plugin lets a file declare which files and folders belong with it, and then treats them as one **bundle**: what happens to the main file happens to the whole thing.
+Lets a file declare which files and folders belong with it, then moves, renames, duplicates and deletes them together as one bundle.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="8 files on disk, 4 rows in the explorer" width="600"></a>
-
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Unlock a bundle and its dependents come back, dimmed" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A file declares what belongs with it, in its own frontmatter" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="A sidecar bundles a file that cannot carry frontmatter" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="Move the main file and the whole bundle moves with it" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="A locked bundle hides the files it declares" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="Unlock a bundle and its dependents come back, dimmed" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-mobile-3.png"><img src="images/screenshots/screenshot-mobile-3.png" alt="Move the main file and the whole bundle moves with it" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-mobile-4.png"><img src="images/screenshots/screenshot-mobile-4.png" alt="A file declares what belongs with it, in its own frontmatter" width="270"></a>
-</div>
-
-</details>
+<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/films/move-bundle.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-file-bundles/HEAD/images/films/move-bundle.png"><img src="images/films/move-bundle.gif" alt="A note that declares a bundle is moved into the Archive folder, and unlocking it shows its assets folder arrived there with it" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+- Declare a bundle in the main file's own frontmatter, whatever its files are called.
+- Bundle any file, even an HTML page, a PDF or an image, through a sidecar note.
+- Move, rename, duplicate or delete the main file, and the whole bundle goes with it.
+- Keep the File Explorer tidy: a locked bundle shows only its main file, and its files stay linkable.
 
-**The documentation is a demo vault.** Every feature has a note that explains what it does, with a worked example you can search yourself.
+## Quick start
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/file-bundles) and enable it.
+2. Add a `file-bundles` key to a note's frontmatter, listing the files and folders that belong with it, such as `files: ["[[./diagram.png]]"]`.
+3. Move the note in the File Explorer: the files it declares move with it.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+The documentation is an interactive demo vault, with buttons that run each command on its sample bundles. You can open it by:
 
-1. Running the `File Bundles: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `file-bundles-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-file-bundles/releases). It unzips into a single `file-bundles-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-file-bundles/), with nothing installed.
+2. Running the `File Bundles: Open demo vault` command, on desktop.
+3. Downloading `file-bundles-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-file-bundles/releases).
 
-## What it does
+## Feature tour
 
-- **A bundle is declared, not inferred from a naming convention.** A `file-bundles` key in the main file's own frontmatter says which files and folders belong with it, whatever they are called: see [Declaring a bundle](<./demo-vault/02 Declaring a bundle.md>).
-- **Any file can be a main file.** An HTML file, a PDF or an image gets a sidecar note that declares the bundle on its behalf, created for you from the File Explorer's context menu or a command: see [Bundles](<./demo-vault/01 Bundles.md>).
-- **A locked bundle moves, renames and deletes as one.** Its dependents are hidden in the File Explorer (display only, so they stay linkable) and follow the main file wherever you drag it; unlocking splits them back into independent files: see [Locking and unlocking](<./demo-vault/04 Locking and unlocking.md>).
-- **A bundle duplicates as one.** The copy gets its own dependents and a declaration that names them, unlike Obsidian's **Make a copy**: see [Bundles](<./demo-vault/01 Bundles.md>).
-- **A shared file is never deleted with one of the bundles declaring it.**
-- **Settings** choose the frontmatter key, excluded paths, and what a locked bundle does: see [Settings](<./demo-vault/03 Settings.md>).
+### Declaring a bundle
 
-## Declaring a bundle
+A `file-bundles` key in the main file's frontmatter names the files and folders that belong with it, as links or paths. Every path is explicitly relative (`./`, travels with the main file) or rooted (`/`, stays put), so nothing is guessed from a naming convention.
 
-```yaml
----
-file-bundles:
-  main: "[[./report.html]]"   # omit when this note is itself the main file
-  files:
-    - "[[./report-styles.css]]"
-    - "[[/shared/logo.png]]"
-  folders:
-    - ./report-images
----
-```
+<!-- markdownlint-disable MD033 -->
 
-Every path is explicitly relative (`./`, travels with the main file) or rooted (`/`, stays put). The keys and rules are in [Declaring a bundle](<./demo-vault/02 Declaring a bundle.md>).
+<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A file declares what belongs with it, in its own frontmatter" width="600"></a>
 
-## Usage
+<!-- markdownlint-enable MD033 -->
 
-Moving and renaming need no command: a bundle follows its main file. Five commands cover the rest, with locking, deleting and creating a sidecar also on the File Explorer's context menu:
+More: [Declaring a bundle](https://mnaoumov.dev/obsidian-file-bundles/guides/declaring-a-bundle/)
 
-- `File Bundles: Show the bundle the active file belongs to`
-- `File Bundles: Lock or unlock the bundle the active file belongs to`
-- `File Bundles: Delete the bundle the active file belongs to`
-- `File Bundles: Duplicate the bundle the active file belongs to`
-- `File Bundles: Create a bundle sidecar note for the active file`: on a file that is not a note and belongs to no bundle, creates `<name> bundle.md` beside it, declaring it as the main file, and opens it so you can add `files` and `folders`.
+### Sidecar notes
+
+A file that cannot carry frontmatter, such as an HTML page, a PDF or an image, gets a sidecar note that declares the bundle on its behalf and names the file as its `main`. Right-click the file and choose **Create bundle sidecar** to have one made.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="A sidecar bundles a file that cannot carry frontmatter" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Declaring a bundle](https://mnaoumov.dev/obsidian-file-bundles/guides/declaring-a-bundle/)
+
+### Locking and unlocking
+
+A bundle is locked by default: its files are hidden in the File Explorer and follow the main file wherever it goes. Unlock it and they come back as independent files, dimmed, and nothing propagates until you lock it again.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Unlock a bundle and its dependents come back, dimmed" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Locking and unlocking](https://mnaoumov.dev/obsidian-file-bundles/guides/locking-and-unlocking/)
+
+### Duplicating and deleting
+
+Duplicating a bundle copies its files too and rewrites the copy's declaration to name them, unlike Obsidian's **Make a copy**. Deleting it trashes everything it declares, except a file another bundle also claims.
+
+More: [Bundles](https://mnaoumov.dev/obsidian-file-bundles/guides/bundles/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-file-bundles/): the demo vault as a website, one guide per feature.
+- [Bundles](https://mnaoumov.dev/obsidian-file-bundles/guides/bundles/): what a bundle is, and the commands that show, duplicate and delete one.
+- [Declaring a bundle](https://mnaoumov.dev/obsidian-file-bundles/guides/declaring-a-bundle/): the keys, the path forms and sidecar notes.
+- [Locking and unlocking](https://mnaoumov.dev/obsidian-file-bundles/guides/locking-and-unlocking/): what a locked bundle does, and what unlocking keeps.
+- [Settings](https://mnaoumov.dev/obsidian-file-bundles/guides/settings/): the frontmatter key, excluded paths, and what a locked bundle does.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `file-bundles`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-file-bundles/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-file-bundles).
 
 ## See also
 
@@ -90,32 +100,6 @@ Moving and renaming need no command: a bundle follows its main file. Five comman
 | [`Sidecars`](https://github.com/awesym/obsidian-sidecars) | Unlisted; companion notes for attachments; orphan cleanup; explorer hiding | Alternative grouping: declarations, not matching names; any number of files/folders |
 
 Last searched for similar plugins on 2026-11-22.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/file-bundles).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-file-bundles).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `file-bundles`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 

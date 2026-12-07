@@ -65,6 +65,8 @@ Four layers. The bottom three carry all the correctness risk and are unit-testab
 
 ## The screenshot capture suites
 
+**The README's hero film is a separate suite**, `src/captures/move-bundle.desktop-capture.integration.test.ts`, run by `npm run capture:films` (`npm run build` first: the stale-build guard refuses an older build). It records a locked bundle moved into `Archive`, unlocks it to show the declared folder arrived, then relocks it, moves it back and reopens the note in a fresh tab, so `encode-demo-films --loop=fail` sees the last frame equal the first. The `capture-films:desktop` and `capture-screenshots:desktop` projects in `scripts/vitest-config.ts` each name their own files, so one capture never re-records the other.
+
 `src/screenshots.desktop-capture.integration.test.ts` and its `.android-capture.` twin produce the nine PNGs in `images/screenshots/` that the README gallery and the community listing show. Run them with `npm run capture:screenshots` (desktop first, then Android — they share one machine).
 
 - **The `-capture.` infix is load-bearing.** It matches none of `@mnaoumov/obsidian-dev-toolkit`' standard project globs, so `npm run test:integration` never runs them; capturing is explicit, and folding it in would rewrite nine PNGs on every test run and dirty the tree mid-release.

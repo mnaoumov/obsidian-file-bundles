@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 3.2.0
+
+This release has 1 new feature, 1 fix and 5 documentation changes. 10 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- create a bundle sidecar note for a non-markdown file from the File Explorer or a command
+
+### Fixed
+
+- **deps:** float @mnaoumov/typescript-dev-toolkit to ^11.1.2
+
+### Documentation
+
+- **readme:** move to the four-audience shape with the move-bundle film as hero
+- build the documentation site from the demo vault
+- describe the CI release and the Linux CI Obsidian download
+- **readme:** add the missing comma to the Debugging section
+- write command names as one code span
+
 ## 3.1.1
 
 This release has 6 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

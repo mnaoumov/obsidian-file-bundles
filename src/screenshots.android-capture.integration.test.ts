@@ -280,7 +280,7 @@ beforeAll(async () => {
         return Boolean(file && app.metadataCache.getFileCache(file)?.frontmatter);
       });
     },
-    start({ app, fontSizeInPixels }): void {
+    async start({ app, fontSizeInPixels, lib: { useVaultConfig } }): Promise<void> {
       app.changeTheme('obsidian');
 
       const style = createEl('style');
@@ -302,24 +302,32 @@ beforeAll(async () => {
       ].join('\n');
       document.head.append(style);
 
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
+      // One override for every value, set together so a late `vault.reloadConfig` cannot undo one of
+      // them. The capture vault is thrown away after the run, so the override is never restored.
+      //
+      // `showInlineTitle`: each staged note opens with its own `# H1`, so the inline title doubles it.
+      //
+      // `propertiesInDocument`: a `file-bundles` declaration is a NESTED frontmatter object, and
+      // Obsidian's properties panel has no editor for one — it prints the raw JSON in the red it uses for
+      // a type it cannot render. On a phone frame that band of red is the largest thing in the picture,
+      // and none of the drawer shots makes a claim about it. The declaration shot uses true source mode,
+      // where it is not drawn.
+      //
+      // `showUnsupportedFiles`: Obsidian Mobile leaves file types it cannot open out of the tree, so
+      // `report.html` — the main file of the sidecar bundle — is simply not there, and half the story
+      // cannot be told. The desktop app lists it either way. The demo vault turns this on for the same
+      // reason.
+      await useVaultConfig({
+        values: {
+          baseFontSize: fontSizeInPixels,
+          propertiesInDocument: 'hidden',
+          showInlineTitle: false,
+          showUnsupportedFiles: true
+        }
+      });
       app.updateFontSize();
-
-      // Each staged note opens with its own `# H1`, so the inline title doubles it.
-      app.vault.setConfig('showInlineTitle', false);
       app.updateInlineTitleDisplay();
-
-      // A `file-bundles` declaration is a NESTED frontmatter object, and Obsidian's properties panel has
-      // no editor for one — it prints the raw JSON in the red it uses for a type it cannot render. On a
-      // phone frame that band of red is the largest thing in the picture, and none of the drawer shots
-      // makes a claim about it. The declaration shot uses true source mode, where it is not drawn.
-      app.vault.setConfig('propertiesInDocument', 'hidden');
       app.workspace.updateOptions();
-
-      // Obsidian Mobile leaves file types it cannot open out of the tree, so `report.html` — the main
-      // file of the sidecar bundle — is simply not there, and half the story cannot be told. The desktop
-      // app lists it either way. The demo vault turns this on for the same reason.
-      app.vault.setConfig('showUnsupportedFiles', true);
     },
     timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS,
     timeoutMessage: 'both declarations never reached the metadata cache',

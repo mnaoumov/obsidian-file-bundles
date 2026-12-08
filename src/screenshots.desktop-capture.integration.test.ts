@@ -292,12 +292,29 @@ beforeAll(async () => {
         return Boolean(file && app.metadataCache.getFileCache(file)?.frontmatter);
       });
     },
-    async start({ app, explorerWidthInPixels }): Promise<void> {
-      // Each staged note opens with its own `# H1`, so the inline title doubles it. The config alone
-      // changes nothing on screen — the setting is a class on `document.body`, and only this call applies
-      // it. `app.workspace.updateOptions()` does NOT.
-      app.vault.setConfig('showInlineTitle', false);
+    async start({ app, explorerWidthInPixels, lib: { useVaultConfig } }): Promise<void> {
+      // One override for every value, set together so a late `vault.reloadConfig` cannot undo one of
+      // them. The capture vault is thrown away after the run, so the override is never restored.
+      //
+      // `showInlineTitle`: each staged note opens with its own `# H1`, so the inline title doubles it.
+      //
+      // `propertiesInDocument`: a `file-bundles` declaration is a NESTED frontmatter object, and
+      // Obsidian's properties panel has no editor for one — it prints the raw JSON in the red it uses for
+      // a type it cannot render. That is Obsidian's rendering, not the plugin's, and none of these frames
+      // makes a claim about it: the explorer frames are about the tree, and the two declaration frames
+      // show the YAML in true source mode, where the panel is not drawn at all. Left visible it reads as
+      // an error in every shot.
+      //
+      // `showUnsupportedFiles`: `report.html` is a type Obsidian will not open, and whether such a file
+      // is LISTED at all is a setting rather than a constant. Left to the default, the main file of the
+      // sidecar bundle came and went between runs — and with it the marker the first frame's caption is
+      // about.
+      await useVaultConfig({ values: { propertiesInDocument: 'hidden', showInlineTitle: false, showUnsupportedFiles: true } });
+
+      // The config alone changes nothing on screen — the inline title is a class on `document.body`, and
+      // only this call applies it. `app.workspace.updateOptions()` does NOT.
       app.updateInlineTitleDisplay();
+      app.workspace.updateOptions();
 
       const style = createEl('style');
       style.textContent = [
@@ -307,19 +324,6 @@ beforeAll(async () => {
         '.workspace-drawer-vault-switcher, .workspace-drawer-header-switcher, .workspace-sidedock-vault-profile { visibility: hidden; }'
       ].join('\n');
       document.head.append(style);
-
-      // A `file-bundles` declaration is a NESTED frontmatter object, and Obsidian's properties panel has
-      // no editor for one — it prints the raw JSON in the red it uses for a type it cannot render. That is
-      // Obsidian's rendering, not the plugin's, and none of these frames makes a claim about it: the
-      // explorer frames are about the tree, and the two declaration frames show the YAML in true source
-      // mode, where the panel is not drawn at all. Left visible it reads as an error in every shot.
-      app.vault.setConfig('propertiesInDocument', 'hidden');
-      app.workspace.updateOptions();
-
-      // `report.html` is a type Obsidian will not open, and whether such a file is LISTED at all is a
-      // setting rather than a constant. Left to the default, the main file of the sidecar bundle came and
-      // went between runs — and with it the marker the first frame's caption is about.
-      app.vault.setConfig('showUnsupportedFiles', true);
 
       // The file explorer IS the subject here, so it is the one thing that must be open — the opposite of
       // most capture suites, which collapse it to give a modal the frame. Widened past the default,

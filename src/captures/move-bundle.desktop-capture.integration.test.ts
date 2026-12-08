@@ -138,8 +138,10 @@ beforeAll(async () => {
       const file = app.vault.getFileByPath(path);
       return Boolean(file && app.metadataCache.getFileCache(file)?.frontmatter);
     },
-    async start({ app, explorerWidthInPixels }): Promise<void> {
-      app.vault.setConfig('showInlineTitle', false);
+    async start({ app, explorerWidthInPixels, lib: { useVaultConfig } }): Promise<void> {
+      // The declaration is a nested object, which the properties panel prints as raw JSON in red.
+      // The capture vault is thrown away after the run, so the override is never restored.
+      await useVaultConfig({ values: { propertiesInDocument: 'hidden', showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       // The vault switcher would show the harness's generated `temp-vault-XXXXXX` name.
@@ -147,8 +149,6 @@ beforeAll(async () => {
       style.textContent = '.workspace-drawer-vault-switcher, .workspace-drawer-header-switcher, .workspace-sidedock-vault-profile { visibility: hidden; }';
       document.head.append(style);
 
-      // The declaration is a nested object, which the properties panel prints as raw JSON in red.
-      app.vault.setConfig('propertiesInDocument', 'hidden');
       app.workspace.updateOptions();
 
       const { leftSplit, rightSplit } = app.workspace;

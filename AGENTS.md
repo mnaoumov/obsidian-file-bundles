@@ -87,7 +87,6 @@ Four layers. The bottom three carry all the correctness risk and are unit-testab
 
 - **A release is cut by `.github/workflows/release.yml`**, a `workflow_dispatch` caller of `@mnaoumov/obsidian-dev-toolkit`'s `obsidian-plugin-release.yml` in bump mode: `gh workflow run release.yml -f bump=<major|minor|patch|x.y.z>`, with `-f dry-run=true` to stop after the release script's dry run. It runs the gate and the desktop integration suite on the head of `main`, pushes the tag, publishes and attests the release, and only then fast-forwards `main`. The local entry is `npm run release` (the script was `version` until 2026-12-07).
 - **The bump answers for every commit since the last tag.** The release script refuses a `patch` when a `feat` is unreleased, so pick the bump from the whole range, not from the change at hand.
-- **On a `GitHub Actions` Linux runner the desktop project downloads Obsidian.** No runner has an `obsidian` on `PATH`, so `scripts/vitest-config.ts` pins `obsidianInstallerVersion` and `obsidianVersion` to `public-latest` and turns off the Chromium sandbox there, and only there. Without the pin every desktop test fails in setup with `Unable to locate Obsidian executable`. Locally nothing changes: the installed Obsidian is used.
 
 ## Invariants that are easy to break
 

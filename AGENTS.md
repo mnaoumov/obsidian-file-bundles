@@ -126,7 +126,7 @@ Measured over CDP with three throwaway `evalInObsidian` probes, which were delet
 
 ## Open questions the build has to answer
 
-- **Relationship to `Advanced Markdown Export`.** Its `src/dependency-resolver.ts` walks *discovered* dependencies (links, embeds, canvas); this plugin acts on *declared* ones. Different sources of truth, so the graph layer does not share cleanly — worth a look, not a blocker.
+- **Relationship to `Advanced Export`.** Its `src/dependency-resolver.ts` walks *discovered* dependencies (links, embeds, canvas); this plugin acts on *declared* ones. Different sources of truth, so the graph layer does not share cleanly — worth a look, not a blocker.
 
 ## Naming and licensing decisions
 

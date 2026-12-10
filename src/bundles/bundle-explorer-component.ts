@@ -2,6 +2,7 @@ import type { FileExplorerView } from '@obsidian-typings/obsidian-public-latest'
 import type { App } from 'obsidian';
 
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
+import { getLoadedViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 
 import type { PluginSettingsComponent } from '../plugin-settings-component.ts';
 import type { BundleIndexComponent } from './bundle-index-component.ts';
@@ -218,7 +219,7 @@ export class BundleExplorerComponent extends LayoutReadyComponent {
   }
 
   private getFileExplorerView(): FileExplorerView | null {
-    return (this.app.workspace.getLeavesOfType(FILE_EXPLORER_VIEW_TYPE)[0]?.view as FileExplorerView | undefined) ?? null;
+    return getLoadedViewOfType(this.app, FILE_EXPLORER_VIEW_TYPE);
   }
 
   /**

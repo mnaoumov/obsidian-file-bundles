@@ -66,6 +66,7 @@ describe('BundleExplorerComponent', () => {
   function addRow(path: string): TreeItemElements {
     const el = createDiv();
     const selfEl = createDiv();
+    selfEl.dataset['path'] = path;
     el.append(selfEl);
     container.append(el);
     const elements = { el, selfEl };
@@ -79,7 +80,8 @@ describe('BundleExplorerComponent', () => {
       fileItems[path] = castTo<FileTreeItem>(elements);
     }
 
-    const view = strictProxy<FileExplorerView>({
+    // A plain object, not a strict proxy: the real `fileItems` answers `undefined` for a path it has no row for.
+    const view = castTo<FileExplorerView>({
       containerEl: container,
       fileItems
     });
@@ -226,7 +228,6 @@ describe('BundleExplorerComponent', () => {
 
     const lateRow = addRow(DEPENDENT_PATH);
     stubFileExplorer();
-    container.append(createSpan());
     await sleep({ milliseconds: LAYOUT_READY_DELAY_IN_MS });
 
     expect([...lateRow.el.classList]).toContain('file-bundles-hidden');
@@ -263,5 +264,185 @@ describe('BundleExplorerComponent', () => {
     component.unload();
 
     expect(changeHandlers).toHaveLength(1);
+  });
+
+  describe('cost on a large vault', () => {
+    /*
+     * The owner's vault froze for about 420 ms on every scroll and click: each row the explorer attached
+     * redrew every row of the vault. These tests pin the cost to the rows that matter by counting the index
+     * lookups, which a pass over the whole explorer cannot hide.
+     */
+    const ROW_COUNT = 20_000;
+    const FRAME_BUDGET_IN_MS = 16;
+
+    function addUnrelatedRows(): void {
+      for (let rowIndex = 0; rowIndex < ROW_COUNT; rowIndex++) {
+        addRow(`Notes/note-${String(rowIndex)}.md`);
+      }
+    }
+
+    it('should consult the index only for the rows a scroll attaches', async () => {
+      addUnrelatedRows();
+      stubFileExplorer();
+      declare(createBundle());
+      await createComponent();
+
+      const mainLookups = vi.spyOn(index, 'getDeclarationsOfMain');
+      const lateRow = addRow(DEPENDENT_PATH);
+      stubFileExplorer();
+      const reattachedRow = elementsByPath.get('Notes/note-7.md');
+      reattachedRow?.el.remove();
+      if (reattachedRow) {
+        container.append(reattachedRow.el);
+      }
+      await sleep({ milliseconds: LAYOUT_READY_DELAY_IN_MS });
+
+      expect([...lateRow.el.classList]).toContain('file-bundles-hidden');
+      expect(mainLookups.mock.calls.map(([path]) => path).sort()).toEqual([DEPENDENT_PATH, 'Notes/note-7.md']);
+    });
+
+    it('should consult the index only for bundle rows when the index changes', async () => {
+      addRow(ALPHA_PATH);
+      addRow(DEPENDENT_PATH);
+      addUnrelatedRows();
+      stubFileExplorer();
+      declare(createBundle());
+      await createComponent();
+
+      const mainLookups = vi.spyOn(index, 'getDeclarationsOfMain');
+      const start = performance.now();
+      for (const handler of changeHandlers) {
+        handler();
+      }
+      const elapsedInMs = performance.now() - start;
+
+      expect(mainLookups.mock.calls.map(([path]) => path).sort()).toEqual([ALPHA_PATH, DEPENDENT_PATH]);
+      expect(elapsedInMs).toBeLessThan(FRAME_BUDGET_IN_MS);
+    });
+
+    it('should still cover every row under a declared folder', async () => {
+      addRow(ALPHA_PATH);
+      addRow('Alpha/assets');
+      addRow('Alpha/assets/one.png');
+      addRow('Alpha/assets/sub/two.png');
+      addRow('Alpha/assetsTwin/three.png');
+      addUnrelatedRows();
+      stubFileExplorer();
+      declare({
+        declaringPath: ALPHA_PATH,
+        mainPath: ALPHA_PATH,
+        members: [{
+          anchoring: BundleMemberAnchoring.Relative,
+          isAnchorPrefixMissing: false,
+          isWikilink: false,
+          kind: BundleMemberKind.Folder,
+          path: 'Alpha/assets'
+        }]
+      });
+
+      await createComponent();
+
+      expect(classesOf('Alpha/assets')).toContain('file-bundles-hidden');
+      expect(classesOf('Alpha/assets/one.png')).toContain('file-bundles-hidden');
+      expect(classesOf('Alpha/assets/sub/two.png')).toContain('file-bundles-hidden');
+      expect(classesOf('Alpha/assetsTwin/three.png')).toEqual([]);
+    });
+  });
+
+  it('should clear a row once its bundle is gone', async () => {
+    addRow(ALPHA_PATH);
+    addRow(DEPENDENT_PATH);
+    stubFileExplorer();
+    declare(createBundle());
+    await createComponent();
+    expect(classesOf(DEPENDENT_PATH)).toContain('file-bundles-hidden');
+
+    index.removeDeclaration(ALPHA_PATH);
+    for (const handler of changeHandlers) {
+      handler();
+    }
+
+    expect(classesOf(ALPHA_PATH)).toEqual([]);
+    expect(classesOf(DEPENDENT_PATH)).toEqual([]);
+  });
+
+  it('should skip a marked row the explorer no longer has, on redraw and on unload', async () => {
+    const alphaRow = addRow(ALPHA_PATH);
+    stubFileExplorer();
+    declare(createBundle());
+    const component = await createComponent();
+
+    elementsByPath.delete(ALPHA_PATH);
+    stubFileExplorer();
+    component.unload();
+
+    expect([...alphaRow.selfEl.classList]).toContain('file-bundles-main');
+  });
+
+  it('should forget a marked row once the explorer drops it', async () => {
+    const alphaRow = addRow(ALPHA_PATH);
+    stubFileExplorer();
+    declare(createBundle());
+    const component = await createComponent();
+
+    elementsByPath.delete(ALPHA_PATH);
+    stubFileExplorer();
+    for (const handler of changeHandlers) {
+      handler();
+    }
+    elementsByPath.set(ALPHA_PATH, alphaRow);
+    stubFileExplorer();
+    component.unload();
+
+    expect([...alphaRow.selfEl.classList]).toContain('file-bundles-main');
+  });
+
+  it('should ignore an attached text node and a row with no path', async () => {
+    addRow(ALPHA_PATH);
+    stubFileExplorer();
+    declare(createBundle());
+    await createComponent();
+
+    container.append('text', createSpan());
+    await sleep({ milliseconds: LAYOUT_READY_DELAY_IN_MS });
+
+    expect(classesOf(ALPHA_PATH)).toContain('file-bundles-main');
+  });
+
+  it('should ignore attached rows once the File Explorer is gone', async () => {
+    addRow(ALPHA_PATH);
+    stubFileExplorer();
+    declare(createBundle());
+    await createComponent();
+
+    appOriginal.workspace.getLeavesOfType = vi.fn(() => []);
+    const lateRow = addRow(DEPENDENT_PATH);
+    await sleep({ milliseconds: LAYOUT_READY_DELAY_IN_MS });
+
+    expect([...lateRow.el.classList]).toEqual([]);
+  });
+
+  /*
+   * Closing and reopening the File Explorer gives it a new container, and the rows of the new one have to
+   * be watched too.
+   */
+  it('should follow the File Explorer when it is reopened', async () => {
+    addRow(ALPHA_PATH);
+    stubFileExplorer();
+    declare(createBundle());
+    await createComponent();
+
+    appOriginal.workspace.getLeavesOfType = vi.fn(() => []);
+    app.workspace.trigger('layout-change');
+
+    container = createDiv();
+    elementsByPath.clear();
+    stubFileExplorer();
+    app.workspace.trigger('layout-change');
+    const lateRow = addRow(DEPENDENT_PATH);
+    stubFileExplorer();
+    await sleep({ milliseconds: LAYOUT_READY_DELAY_IN_MS });
+
+    expect([...lateRow.el.classList]).toContain('file-bundles-hidden');
   });
 });

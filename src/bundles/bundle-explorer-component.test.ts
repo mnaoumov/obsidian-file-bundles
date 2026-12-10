@@ -83,9 +83,11 @@ describe('BundleExplorerComponent', () => {
     // A plain object, not a strict proxy: the real `fileItems` answers `undefined` for a path it has no row for.
     const view = castTo<FileExplorerView>({
       containerEl: container,
-      fileItems
+      fileItems,
+      getViewType: () => 'file-explorer'
     });
-    appOriginal.workspace.getLeavesOfType = vi.fn(() => [castTo<WorkspaceLeaf>({ view })]);
+    appOriginal.viewRegistry.getViewCreatorByType = vi.fn(() => vi.fn());
+    appOriginal.workspace.getLeavesOfType = vi.fn(() => [castTo<WorkspaceLeaf>({ isDeferred: false, view })]);
   }
 
   function declare(declaration: BundleDeclaration): void {

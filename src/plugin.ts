@@ -25,6 +25,7 @@ export class Plugin extends PluginBase {
     this.pluginSettingsComponent = pluginSettingsComponent;
     this.addChild(
       new PluginSettingsTabComponent({
+        gitHubRepo: 'mnaoumov/obsidian-file-bundles',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,

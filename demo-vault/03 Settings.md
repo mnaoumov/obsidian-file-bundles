@@ -5,7 +5,7 @@ Open **Settings -> Community plugins -> `File Bundles`** to see the settings tab
 ## What counts as a declaration
 
 - `frontmatterKey`
-  - the frontmatter key a markdown file uses to declare a bundle. The key is what marks a declaration, never the file name, so changing this changes what the plugin looks for and nothing else.
+  - the property a markdown file uses to declare a bundle. The key is what marks a declaration, never the file name, so changing this changes what the plugin looks for and nothing else.
 - `excludedPathPatterns`
   - paths matching any of these are never treated as part of a bundle, whether they declare one or are declared by one. Each entry takes one of three forms — the same syntax the rest of this author's plugins use for include/exclude lists — and every form ignores case:
     - a plain path, matching it and everything under it: `Archive`;

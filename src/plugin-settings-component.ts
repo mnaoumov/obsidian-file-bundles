@@ -21,7 +21,7 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
 
   protected override registerValidators(): void {
     super.registerValidators();
-    this.registerValidator('frontmatterKey', (value): null | string => value.trim() ? null : 'The frontmatter key cannot be empty');
+    this.registerValidator('frontmatterKey', (value): null | string => value.trim() ? null : 'The property name cannot be empty');
     // The same entry syntax the author's other plugins use: a plain path, a glob, or a regular expression in slashes.
     this.registerValidator('excludedPathPatterns', (value): null | string => pathsValidator([...value]) ?? null);
   }

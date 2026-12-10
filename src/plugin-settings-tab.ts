@@ -8,8 +8,8 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
   protected override getSettingDefinitionItems(): SettingDefinitionItem[] {
     return [
       this.settingEx({
-        desc: 'The frontmatter key a markdown file uses to declare a bundle. The key is what marks a declaration, never the file name.',
-        name: 'Frontmatter key',
+        desc: 'The property (frontmatter key) a markdown file uses to declare a bundle. The key is what marks a declaration, never the file name.',
+        name: 'Declaring property',
         render: (setting) => {
           setting.addText((text) => {
             this.bind({ propertyName: 'frontmatterKey', valueComponent: text });

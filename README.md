@@ -10,7 +10,7 @@ Lets a file declare which files and folders belong with it, then moves, renames,
 
 <!-- markdownlint-enable MD033 -->
 
-- Declare a bundle in the main file's own frontmatter, whatever its files are called.
+- Declare a bundle in the main file's own properties (the YAML frontmatter at the top of the note), whatever its files are called.
 - Bundle any file, even an HTML page, a PDF or an image, through a sidecar note.
 - Move, rename, duplicate or delete the main file, and the whole bundle goes with it.
 - Keep the File Explorer tidy: a locked bundle shows only its main file, and its files stay linkable.
@@ -18,7 +18,7 @@ Lets a file declare which files and folders belong with it, then moves, renames,
 ## Quick start
 
 1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/file-bundles) and enable it.
-2. Add a `file-bundles` key to a note's frontmatter, listing the files and folders that belong with it, such as `files: ["[[./diagram.png]]"]`.
+2. Add a `file-bundles` property to a note, listing the files and folders that belong with it, such as `files: ["[[./diagram.png]]"]`.
 3. Move the note in the File Explorer: the files it declares move with it.
 
 The documentation is an interactive demo vault, with buttons that run each command on its sample bundles. You can open it by:
@@ -31,11 +31,11 @@ The documentation is an interactive demo vault, with buttons that run each comma
 
 ### Declaring a bundle
 
-A `file-bundles` key in the main file's frontmatter names the files and folders that belong with it, as links or paths. Every path is explicitly relative (`./`, travels with the main file) or rooted (`/`, stays put), so nothing is guessed from a naming convention.
+A `file-bundles` property of the main file names the files and folders that belong with it, as links or paths. Every path is explicitly relative (`./`, travels with the main file) or rooted (`/`, stays put), so nothing is guessed from a naming convention.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A file declares what belongs with it, in its own frontmatter" width="600"></a>
+<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A file declares what belongs with it, in its own properties" width="600"></a>
 
 <!-- markdownlint-enable MD033 -->
 
@@ -43,11 +43,11 @@ More: [Declaring a bundle](https://mnaoumov.dev/obsidian-file-bundles/guides/dec
 
 ### Sidecar notes
 
-A file that cannot carry frontmatter, such as an HTML page, a PDF or an image, gets a sidecar note that declares the bundle on its behalf and names the file as its `main`. Right-click the file and choose **Create bundle sidecar** to have one made.
+A file that cannot carry properties, such as an HTML page, a PDF or an image, gets a sidecar note that declares the bundle on its behalf and names the file as its `main`. Right-click the file and choose **Create bundle sidecar** to have one made.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="A sidecar bundles a file that cannot carry frontmatter" width="600"></a>
+<a href="https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="A sidecar bundles a file that cannot carry properties" width="600"></a>
 
 <!-- markdownlint-enable MD033 -->
 
@@ -77,7 +77,7 @@ More: [Bundles](https://mnaoumov.dev/obsidian-file-bundles/guides/bundles/)
 - [Bundles](https://mnaoumov.dev/obsidian-file-bundles/guides/bundles/): what a bundle is, and the commands that show, duplicate and delete one.
 - [Declaring a bundle](https://mnaoumov.dev/obsidian-file-bundles/guides/declaring-a-bundle/): the keys, the path forms and sidecar notes.
 - [Locking and unlocking](https://mnaoumov.dev/obsidian-file-bundles/guides/locking-and-unlocking/): what a locked bundle does, and what unlocking keeps.
-- [Settings](https://mnaoumov.dev/obsidian-file-bundles/guides/settings/): the frontmatter key, excluded paths, and what a locked bundle does.
+- [Settings](https://mnaoumov.dev/obsidian-file-bundles/guides/settings/): the declaring property, excluded paths, and what a locked bundle does.
 - [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `file-bundles`) are hidden by default.
 - [Changelog](https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/CHANGELOG.md)
 - [Contributing](https://github.com/mnaoumov/obsidian-file-bundles/blob/HEAD/CONTRIBUTING.md)
@@ -92,7 +92,7 @@ More: [Bundles](https://mnaoumov.dev/obsidian-file-bundles/guides/bundles/)
 | [`Att Meta Map`](https://community.obsidian.md/plugins/att-meta-map) | Attachment companion notes; file-metadata properties; source-property mapping | Different scope: bundle file operations and locked visibility; no metadata extraction |
 | [`Attachments Library`](https://community.obsidian.md/plugins/attachments-library) | Sidecar note per attachment in a mirrored library folder; PDF, DOI and ISBN metadata; sidecar follows renames and deletes | Different direction: the declared group follows its main file; no metadata or automatic sidecars |
 | [`Custom Attachment Location`](https://community.obsidian.md/plugins/obsidian-custom-attachment-location) (my plugin) | Per-note attachment destination; folder follows note | Broader grouping: any file can declare any set of files/folders |
-| [`Depends`](https://community.obsidian.md/plugins/depends) | Frontmatter note dependencies; graph links | Different effect: moves and deletes the declared files themselves |
+| [`Depends`](https://community.obsidian.md/plugins/depends) | Note dependencies declared in properties; graph links | Different effect: moves and deletes the declared files themselves |
 | [`Documents Bundle`](https://community.obsidian.md/plugins/documents-bundle) | Note-as-folder bundles; assets directory; captures attachments; folder follows note | Broader grouping: arbitrary declared files/folders; no fixed layout or new-attachment capture |
 | [`Media Sidecar Tools`](https://community.obsidian.md/plugins/media-sidecar-tools) | Ctrl-click media sidecars; optional explorer hiding | Different grouping: the sidecar declares a group of files; file operations act on the group |
 | [`Nested Notes`](https://community.obsidian.md/plugins/nested-notes) | Drag-and-drop note nesting in a dedicated view | Alternative UI: keeps File Explorer; declared grouping controls its rows |

@@ -64,14 +64,14 @@ describe('PluginSettingsComponent', () => {
       return registered;
     }
 
-    it('should reject an empty frontmatter key', () => {
+    it('should reject an empty property name', () => {
       const validator = getRegisteredValidators().find((candidate) => candidate.key === 'frontmatterKey');
       expect(validator).toBeDefined();
-      expect(validator?.validator('')).toBe('The frontmatter key cannot be empty');
-      expect(validator?.validator(' ')).toBe('The frontmatter key cannot be empty');
+      expect(validator?.validator('')).toBe('The property name cannot be empty');
+      expect(validator?.validator(' ')).toBe('The property name cannot be empty');
     });
 
-    it('should accept a frontmatter key with content', () => {
+    it('should accept a property name with content', () => {
       const validator = getRegisteredValidators().find((candidate) => candidate.key === 'frontmatterKey');
       expect(validator?.validator('file-bundles')).toBeNull();
     });

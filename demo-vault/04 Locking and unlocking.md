@@ -30,4 +30,4 @@ That has one consequence worth knowing. A relocked bundle carries whatever sits 
 
 ## The declaration is still maintained while unlocked
 
-Unlocking means *do not move my files*, not *let the declaration rot*. Obsidian strips the `./` and `/` prefixes off frontmatter links whenever anything moves, whether the bundle is locked or not, so the plugin writes the anchoring back either way. Without that, an unlocked bundle would stop parsing and would no longer be a bundle at all by the time you locked it again.
+Unlocking means *do not move my files*, not *let the declaration rot*. Obsidian strips the `./` and `/` prefixes off links in properties whenever anything moves, whether the bundle is locked or not, so the plugin writes the anchoring back either way. Without that, an unlocked bundle would stop parsing and would no longer be a bundle at all by the time you locked it again.

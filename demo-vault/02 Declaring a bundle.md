@@ -1,6 +1,6 @@
 # Declaring a bundle
 
-A declaration is a `file-bundles` key in a markdown file's frontmatter. The **key** is what marks it — never the file's name — so any markdown file anywhere can declare a bundle, and a file that declares one is still an ordinary note you can write in.
+A declaration is a `file-bundles` key in a markdown file's properties (the YAML frontmatter at the top of the note). The **key** is what marks it — never the file's name — so any markdown file anywhere can declare a bundle, and a file that declares one is still an ordinary note you can write in.
 
 ## A markdown file declares its own bundle
 
@@ -16,7 +16,7 @@ file-bundles:
 ---
 ```
 
-## A file that cannot carry frontmatter gets a sidecar
+## A file that cannot carry properties gets a sidecar
 
 `Materials/01 Bundles/Report/Quarterly report.md` declares the bundle for the HTML file beside it, naming it as `main`:
 
@@ -58,6 +58,6 @@ Every path is either explicitly relative (`./Trip assets`, or `../Elsewhere/Rout
 
 A link in `files` is a real link as far as Obsidian is concerned: it appears in the metadata cache, and moving the file it points at rewrites the declaration. Both syntaxes are indexed natively — the wikilink form and the markdown form alike — so [Frontmatter Markdown Links](https://github.com/mnaoumov/obsidian-frontmatter-markdown-links) is not needed for the cache to see them.
 
-What that free rewrite does **not** preserve is the anchoring. Obsidian rewrites a frontmatter link into its own shortest-path style, dropping the `./` or `/` this format requires, so `[[./Trip assets/Route.svg]]` comes back as `[[Route.svg]]`. Left alone, the bundle would quietly dissolve the first time you dragged its main file somewhere else. So this plugin writes the anchoring back after every move — which is why the declaration you wrote is still the declaration you see afterwards.
+What that free rewrite does **not** preserve is the anchoring. Obsidian rewrites a link in properties into its own shortest-path style, dropping the `./` or `/` this format requires, so `[[./Trip assets/Route.svg]]` comes back as `[[Route.svg]]`. Left alone, the bundle would quietly dissolve the first time you dragged its main file somewhere else. So this plugin writes the anchoring back after every move — which is why the declaration you wrote is still the declaration you see afterwards.
 
 Obsidian has no folder link at all, so a path under `folders` is kept correct by this plugin rather than by Obsidian. A link to a folder's **folder note** is the one form that survives a rename for free, and it is accepted here for exactly that reason.

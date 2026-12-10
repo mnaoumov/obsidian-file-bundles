@@ -3,9 +3,9 @@
 A **bundle** is a main file plus the files and folders it declares as its own. This vault ships two, both under `Materials/01 Bundles/`.
 
 - `Trip note.md`
-  - a markdown main file, declaring `Trip assets/Route.svg` and the `Trip assets` folder in its own frontmatter.
+  - a markdown main file, declaring `Trip assets/Route.svg` and the `Trip assets` folder in its own properties.
 - `Report/report.html`
-  - an HTML main file, which cannot carry frontmatter — so `Quarterly report.md` sits beside it and declares the bundle on its behalf. That name is not derived from `report.html` in any way, and nothing needs it to be: the `file-bundles` key inside the note is what marks the declaration.
+  - an HTML main file, which cannot carry properties — so `Quarterly report.md` sits beside it and declares the bundle on its behalf. That name is not derived from `report.html` in any way, and nothing needs it to be: the `file-bundles` key inside the note is what marks the declaration.
 
 ## What a bundle does
 
@@ -60,7 +60,7 @@ require('/demoSetup.ts').runCommand(app, 'duplicate-bundle');
 
 Manual equivalent: `File Bundles: Duplicate the bundle the active file belongs to`.
 
-Try it with `Trip note.md` open: you get `Trip note 1.md` beside it, carrying a `Trip assets 1` folder of its own, and the copy's frontmatter names `./Trip assets 1` rather than the folder it was copied from. Obsidian's own **Make a copy** does none of that — it copies the one file, and the copy is left claiming the original's dependents.
+Try it with `Trip note.md` open: you get `Trip note 1.md` beside it, carrying a `Trip assets 1` folder of its own, and the copy's `file-bundles` property names `./Trip assets 1` rather than the folder it was copied from. Obsidian's own **Make a copy** does none of that — it copies the one file, and the copy is left claiming the original's dependents.
 
 ## What it does not take over
 

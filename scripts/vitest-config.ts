@@ -2,7 +2,6 @@ import type { ObsidianPluginVitestConfigContext } from '@mnaoumov/obsidian-dev-t
 import type { TestProjectConfiguration } from 'vitest/config';
 
 import { defineObsidianPluginVitestConfig } from '@mnaoumov/obsidian-dev-toolkit/test-runners/vitest-config';
-import process from 'node:process';
 
 /**
  * The demo-vault button suite. It drives a real desktop Obsidian like the desktop project, but opens
@@ -66,13 +65,6 @@ const LAYOUT_READY_TIMEOUT_IN_MILLISECONDS = 240_000;
  */
 const CAPTURE_TIMEOUT_IN_MILLISECONDS = 600_000;
 
-/**
- * A GitHub Actions Linux runner has no Obsidian installed, so the desktop suites there download the latest
- * public installer and app instead of looking for an `obsidian` on `PATH`, and run Electron without the
- * Chromium sandbox, which a runner cannot provide.
- */
-const IS_LINUX_CI = process.env['GITHUB_ACTIONS'] === 'true' && process.platform === 'linux';
-
 export const config = defineObsidianPluginVitestConfig({
   customProjects(context: ObsidianPluginVitestConfigContext): TestProjectConfiguration[] {
     return [
@@ -119,19 +111,5 @@ export const config = defineObsidianPluginVitestConfig({
         }
       }
     ];
-  },
-  editContext(context: ObsidianPluginVitestConfigContext): void {
-    if (!IS_LINUX_CI) {
-      return;
-    }
-
-    context.desktop.environmentOptions = {
-      obsidianTransport: {
-        obsidianInstallerVersion: 'public-latest',
-        obsidianVersion: 'public-latest',
-        shouldDisableSandbox: true,
-        type: 'obsidian-cdp'
-      }
-    };
   }
 });

@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 3.2.1
+
+This release has 1 fix and 2 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Fixed
+
+- **explorer:** stop redrawing every File Explorer row on each scroll and edit
+
+### Documentation
+
+- say properties, not frontmatter, in user-facing text
+- **agents:** spell the explorer invariant with words the spellcheck knows
+
 ## 3.2.0
 
 This release has 1 new feature, 1 fix and 5 documentation changes. 10 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

@@ -1,6 +1,6 @@
 {
   "name": "file-bundles",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Declare which files and folders a file depends on, and move, rename, duplicate or delete them as one locked bundle.",
   "keywords": [],
   "homepage": "https://mnaoumov.dev/obsidian-file-bundles/",

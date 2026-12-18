@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 3.3.0
+
+This release has 1 new feature and 1 documentation change. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Documentation
+
+- **agents:** name `Advanced Export` by its new name
+
 ## 3.2.1
 
 This release has 1 fix and 2 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

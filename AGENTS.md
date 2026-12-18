@@ -86,6 +86,7 @@ Four layers. The bottom three carry all the correctness risk and are unit-testab
 ## Releasing on CI
 
 - **A release is cut by `.github/workflows/release.yml`**, a `workflow_dispatch` caller of `@mnaoumov/obsidian-dev-toolkit`'s `obsidian-plugin-release.yml` in bump mode: `gh workflow run release.yml -f bump=<major|minor|patch|x.y.z>`, with `-f dry-run=true` to stop after the release script's dry run. It runs the gate and the desktop integration suite on the head of `main`, pushes the tag, publishes and attests the release, and only then fast-forwards `main`. The local entry is `npm run release` (the script was `version` until 2026-12-07).
+- **The two reusable-workflow pins follow the toolkit devDependency.** `release.yml` and `attest-release-assets.yml` call `obsidian-dev-toolkit` workflows at a tag, so when a dependency sweep floats `@mnaoumov/obsidian-dev-toolkit` to a new version, move both `@<version>` pins to it in the same sitting (3.3.0 moved them from 15.4.0 to 16.2.0). The candidate SHA then changes, so the pre-release preview scan runs again on the new head.
 - **The bump answers for every commit since the last tag.** The release script refuses a `patch` when a `feat` is unreleased, so pick the bump from the whole range, not from the change at hand.
 
 ## Invariants that are easy to break

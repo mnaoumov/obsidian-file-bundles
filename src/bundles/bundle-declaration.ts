@@ -13,8 +13,8 @@ import {
   generateMarkdownLink,
   hasLeadingDot,
   hasLeadingSlash,
-  LinkPathStyle,
-  LinkStyle,
+  LinkPathFormat,
+  LinkSyntax,
   splitSubpath
 } from '@mnaoumov/obsidian-lib/link';
 import { parseLink } from '@mnaoumov/obsidian-lib/parse-link';
@@ -327,10 +327,10 @@ export function formatBundleMemberEntry(params: FormatBundleMemberEntryParams): 
     app,
     isEmbed: false,
     isNonExistingFileAllowed: true,
-    linkPathStyle: member.anchoring === BundleMemberAnchoring.Relative
-      ? LinkPathStyle.RelativePathToTheSource
-      : LinkPathStyle.AbsolutePathInVault,
-    linkStyle: member.isWikilink ? LinkStyle.Wikilink : LinkStyle.Markdown,
+    linkPathFormat: member.anchoring === BundleMemberAnchoring.Relative
+      ? LinkPathFormat.RelativePathToTheSource
+      : LinkPathFormat.AbsolutePathInVault,
+    linkSyntax: member.isWikilink ? LinkSyntax.Wikilink : LinkSyntax.Markdown,
     shouldUseLeadingDotForRelativePaths: true,
     shouldUseLeadingSlashForAbsolutePaths: true,
     sourcePathOrFile: declaringPath,

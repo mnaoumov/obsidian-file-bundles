@@ -225,7 +225,7 @@ export class BundleExplorerComponent extends LayoutReadyComponent {
   /**
    * Watches the File Explorer's DOM, and follows the explorer when it is closed and reopened.
    *
-   * The explorer builds rows lazily — expanding a folder or scrolling a long list attaches elements this
+   * The explorer builds rows on demand — expanding a folder or scrolling a long list attaches elements this
    * component has never seen, and neither the vault nor the index has anything to say about it. So the DOM
    * itself is what to watch. Each row carries its path in `data-path`, which is how an attached row is
    * matched to its tree item without visiting any other.

@@ -733,7 +733,7 @@ async function waitForDependentsHidden(): Promise<void> {
 /**
  * Reads the explorer until it has marked exactly the expected main files.
  *
- * The tree builds its rows lazily, so a folder that has just been expanded hands the plugin's observer
+ * The tree builds its rows on demand, so a folder that has just been expanded hands the plugin's observer
  * rows it has never classified — and a reading taken in that window sees a bundle main as an ordinary
  * file. Waited on rather than slept through: a fixed settle passed four runs and failed the fifth, which
  * is precisely the kind of capture flakiness that ships a frame contradicting its caption.

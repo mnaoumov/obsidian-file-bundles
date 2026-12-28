@@ -220,7 +220,7 @@ describe('BundleExplorerComponent', () => {
   });
 
   /*
-   * The File Explorer builds rows lazily, so a row can appear with nothing else to announce it.
+   * The File Explorer builds rows on demand, so a row can appear with nothing else to announce it.
    */
   it('should draw a row the explorer adds after it was first drawn', async () => {
     addRow(ALPHA_PATH);

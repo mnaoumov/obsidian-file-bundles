@@ -353,6 +353,24 @@ describe('FileBundlesComponent', () => {
 
       expect(showNoticeMock).toHaveBeenCalledWith('no bundle declared for Alpha/unrelated.md');
     });
+
+    /*
+     * Obsidian does not throw when the system trash refuses a file: `trashFile` resolves to `false`, shows its
+     * own notice and leaves the file in place.
+     */
+    it('should not announce a deletion the system trash refused', async () => {
+      declare({ declaringPath: 'Alpha/alpha.md' });
+      await activate('Alpha/alpha.md');
+      vi.spyOn(app.fileManager, 'trashFile').mockResolvedValue(false);
+      createComponent();
+
+      invokeCommand('delete-bundle');
+      await sleep({ milliseconds: SETTLE_DELAY_IN_MS });
+
+      expect(vi.mocked(app.fileManager.trashFile)).toHaveBeenCalledOnce();
+      expect(app.vault.getFileByPath('Alpha/alpha.md')).not.toBeNull();
+      expect(showNoticeMock).not.toHaveBeenCalled();
+    });
   });
 
   describe('duplicating a bundle', () => {

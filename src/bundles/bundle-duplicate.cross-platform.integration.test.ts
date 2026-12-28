@@ -1,5 +1,23 @@
+/**
+ * @file
+ *
+ * Duplicating a bundle copies its relative members byte for byte and shares its rooted ones.
+ *
+ * The waiting happens in NODE, and that is not a style choice. One `evalInObsidian` closure is capped at
+ * ~30s by the transport, so a closure that both acts and waits can spend the cap on a slow emulator. Each
+ * wait is a `pollInObsidian` whose `poll` reads the vault and returns at once, and each settle is a
+ * Node-side `sleepInNode`.
+ */
+
+// Imported under a different name on purpose: a module-scope `sleep` shadows the Obsidian runtime global
+// that a serialized closure would otherwise reach for, and the failure is an opaque `ReferenceError` from
+// inside the closure rather than anything naming this import.
 import dedent from 'dedent';
-import { evalInObsidian } from 'obsidian-integration-testing';
+import { setTimeout as sleepInNode } from 'node:timers/promises';
+import {
+  evalInObsidian,
+  pollInObsidian
+} from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
   describe,
@@ -42,26 +60,31 @@ const SIDECAR_CONTENT = dedent`
 `;
 
 const PLUGIN_ID = 'file-bundles';
+const SETTLE_DELAY_IN_MS = 1500;
 const TEST_TIMEOUT_IN_MS = 120_000;
 
 /*
- * Two round-trips rather than one closure: the transport caps a single `evalInObsidian` at ~30 seconds, and
- * the vault carries the state between them.
+ * A NODE-side budget, so the transport's per-eval cap does not bound it: what it covers is a series of
+ * short polls rather than one long closure. Generous on purpose — the emulator is the slow end, and what
+ * is waited on here lands in well under a second on a desktop.
  */
+const WAIT_TIMEOUT_IN_MS = 30_000;
+
 describe('Duplicating a bundle', () => {
   it('should copy the relative member byte for byte and share the rooted one', { timeout: TEST_TIMEOUT_IN_MS }, async () => {
     const vaultPath = getTemporaryVault().path;
 
-    await evalInObsidian({
-      async callback({
+    await pollInObsidian({
+      input: { MAIN_CONTENT, MEMBER_BYTES },
+      poll({ app }): boolean {
+        const file = app.vault.getFileByPath('DuplicateTest/main.md');
+        return !!file && !!app.metadataCache.getFileCache(file)?.frontmatter;
+      },
+      async start({
         app,
-        lib,
         MAIN_CONTENT: mainContent,
         MEMBER_BYTES: memberBytes
-      }) {
-        const SETTLE_DELAY_IN_MS = 1500;
-        const WAIT_TIMEOUT_IN_MS = 15_000;
-
+      }): Promise<void> {
         async function ensureFolder(path: string): Promise<void> {
           try {
             await app.vault.createFolder(path);
@@ -97,47 +120,44 @@ describe('Duplicating a bundle', () => {
         await createMemberBinary('DuplicateTestShared/logo.png');
         await createMemberBinary('DuplicateTest/assets/diagram.png');
         await create('DuplicateTest/main.md', mainContent);
-
-        await lib.waitUntil({
-          message: 'the declaration to be parsed',
-          predicate: () => {
-            const file = app.vault.getFileByPath('DuplicateTest/main.md');
-            return !!file && !!app.metadataCache.getFileCache(file)?.frontmatter;
-          },
-          timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS
-        });
-        await sleep(SETTLE_DELAY_IN_MS);
       },
-      input: { MAIN_CONTENT, MEMBER_BYTES },
+      timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS,
+      timeoutMessage: 'the declaration never reached the metadata cache',
+      until: (isDeclarationParsed: boolean): boolean => isDeclarationParsed,
       vaultPath
     });
 
-    // Through the real command, on the real active file, the way a user runs it.
-    const result = await evalInObsidian({
-      async callback({ app, lib, PLUGIN_ID: pluginId }) {
-        const WAIT_TIMEOUT_IN_MS = 15_000;
+    await sleepInNode(SETTLE_DELAY_IN_MS);
 
-        const mainFile = app.vault.getFileByPath('DuplicateTest/main.md');
-        if (mainFile) {
-          await app.workspace.getLeaf(false).openFile(mainFile);
+    // Through the real command, on the real active file, the way a user runs it.
+    await pollInObsidian({
+      input: { PLUGIN_ID },
+      async poll({ app }): Promise<boolean> {
+        const copy = app.vault.getFileByPath('DuplicateTest/main 1.md');
+        if (!copy) {
+          return false;
         }
 
+        const content = await app.vault.read(copy);
+        return content.includes('diagram 1.png');
+      },
+      async start({ app, PLUGIN_ID: pluginId }): Promise<void> {
+        const mainFile = app.vault.getFileByPath('DuplicateTest/main.md');
+        if (!mainFile) {
+          throw new Error('The staged main file is missing: DuplicateTest/main.md');
+        }
+
+        await app.workspace.getLeaf(false).openFile(mainFile);
         app.commands.executeCommandById(`${pluginId}:duplicate-bundle`);
+      },
+      timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS,
+      timeoutMessage: 'the copy never carried a declaration naming its own member',
+      until: (isCopyDeclared: boolean): boolean => isCopyDeclared,
+      vaultPath
+    });
 
-        await lib.waitUntil({
-          message: 'the copy to carry a declaration naming its own member',
-          predicate: async () => {
-            const copy = app.vault.getFileByPath('DuplicateTest/main 1.md');
-            if (!copy) {
-              return false;
-            }
-
-            const content = await app.vault.read(copy);
-            return content.includes('diagram 1.png');
-          },
-          timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS
-        });
-
+    const result = await evalInObsidian({
+      async callback({ app }) {
         const copyFile = app.vault.getFileByPath('DuplicateTest/main 1.md');
         const copiedMember = app.vault.getFileByPath('DuplicateTest/assets/diagram 1.png');
         const originalMember = app.vault.getFileByPath('DuplicateTest/assets/diagram.png');
@@ -156,7 +176,6 @@ describe('Duplicating a bundle', () => {
             && copiedBytes.every((byte, index) => byte === originalBytes[index])
         };
       },
-      input: { PLUGIN_ID },
       vaultPath
     });
 
@@ -188,15 +207,13 @@ describe('Duplicating a bundle', () => {
   it('should duplicate a sidecar-declared bundle from the declaring note', { timeout: TEST_TIMEOUT_IN_MS }, async () => {
     const vaultPath = getTemporaryVault().path;
 
-    await evalInObsidian({
-      async callback({
-        app,
-        lib,
-        SIDECAR_CONTENT: sidecarContent
-      }) {
-        const SETTLE_DELAY_IN_MS = 1500;
-        const WAIT_TIMEOUT_IN_MS = 15_000;
-
+    await pollInObsidian({
+      input: { SIDECAR_CONTENT },
+      poll({ app }): boolean {
+        const file = app.vault.getFileByPath('SidecarDuplicateTest/report.html.md');
+        return !!file && !!app.metadataCache.getFileCache(file)?.frontmatter;
+      },
+      async start({ app, SIDECAR_CONTENT: sidecarContent }): Promise<void> {
         async function create(path: string, content: string): Promise<void> {
           try {
             await app.vault.create(path, content);
@@ -214,53 +231,50 @@ describe('Duplicating a bundle', () => {
         await create('SidecarDuplicateTest/report.html', '<!doctype html>\n<title>Quarterly report</title>\n');
         await create('SidecarDuplicateTest/report-styles.css', 'body { color: red; }\n');
         await create('SidecarDuplicateTest/report.html.md', sidecarContent);
-
-        await lib.waitUntil({
-          message: 'the sidecar declaration to be parsed',
-          predicate: () => {
-            const file = app.vault.getFileByPath('SidecarDuplicateTest/report.html.md');
-            return !!file && !!app.metadataCache.getFileCache(file)?.frontmatter;
-          },
-          timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS
-        });
-        await sleep(SETTLE_DELAY_IN_MS);
       },
-      input: { SIDECAR_CONTENT },
+      timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS,
+      timeoutMessage: 'the sidecar declaration never reached the metadata cache',
+      until: (isDeclarationParsed: boolean): boolean => isDeclarationParsed,
+      vaultPath
+    });
+
+    await sleepInNode(SETTLE_DELAY_IN_MS);
+
+    /*
+     * On the copied sidecar's CONTENT, never on the file appearing. The copy arrives carrying a verbatim
+     * copy of the ORIGINAL's declaration, and the rewrite that points it at its own main is a separate,
+     * later write — so a read taken the moment the file exists lands between the two and sees the
+     * original's names. The rewrite is the operation's LAST write, after every copy has been made, which is
+     * why this one signal also settles `hasCopiedMain` and `hasCopiedMember`.
+     */
+    await pollInObsidian({
+      input: { PLUGIN_ID },
+      async poll({ app }): Promise<boolean> {
+        const copy = app.vault.getFileByPath('SidecarDuplicateTest/report 1.html.md');
+        if (!copy) {
+          return false;
+        }
+
+        const content = await app.vault.read(copy);
+        return content.includes('report 1.html') && content.includes('report-styles 1.css');
+      },
+      async start({ app, PLUGIN_ID: pluginId }): Promise<void> {
+        const sidecarFile = app.vault.getFileByPath('SidecarDuplicateTest/report.html.md');
+        if (!sidecarFile) {
+          throw new Error('The staged sidecar is missing: SidecarDuplicateTest/report.html.md');
+        }
+
+        await app.workspace.getLeaf(false).openFile(sidecarFile);
+        app.commands.executeCommandById(`${pluginId}:duplicate-bundle`);
+      },
+      timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS,
+      timeoutMessage: 'the copied sidecar never declared its own main and member',
+      until: (isCopyDeclared: boolean): boolean => isCopyDeclared,
       vaultPath
     });
 
     const result = await evalInObsidian({
-      async callback({ app, lib, PLUGIN_ID: pluginId }) {
-        const WAIT_TIMEOUT_IN_MS = 15_000;
-
-        const sidecarFile = app.vault.getFileByPath('SidecarDuplicateTest/report.html.md');
-        if (sidecarFile) {
-          await app.workspace.getLeaf(false).openFile(sidecarFile);
-        }
-
-        app.commands.executeCommandById(`${pluginId}:duplicate-bundle`);
-
-        /*
-         * On the copied sidecar's CONTENT, never on the file appearing. The copy arrives carrying a
-         * verbatim copy of the ORIGINAL's declaration, and the rewrite that points it at its own main is a
-         * separate, later write — so a read taken the moment the file exists lands between the two and sees
-         * the original's names. The rewrite is the operation's LAST write, after every copy has been made,
-         * which is why this one signal also settles `hasCopiedMain` and `hasCopiedMember`.
-         */
-        await lib.waitUntil({
-          message: 'the copied sidecar to declare its own main and member',
-          predicate: async () => {
-            const copy = app.vault.getFileByPath('SidecarDuplicateTest/report 1.html.md');
-            if (!copy) {
-              return false;
-            }
-
-            const content = await app.vault.read(copy);
-            return content.includes('report 1.html') && content.includes('report-styles 1.css');
-          },
-          timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS
-        });
-
+      async callback({ app }) {
         const copiedSidecar = app.vault.getFileByPath('SidecarDuplicateTest/report 1.html.md');
 
         return {
@@ -270,7 +284,6 @@ describe('Duplicating a bundle', () => {
           hasOriginalMain: !!app.vault.getAbstractFileByPath('SidecarDuplicateTest/report.html')
         };
       },
-      input: { PLUGIN_ID },
       vaultPath
     });
 

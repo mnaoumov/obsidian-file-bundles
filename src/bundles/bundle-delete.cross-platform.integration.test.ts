@@ -1,5 +1,23 @@
+/**
+ * @file
+ *
+ * Deleting a bundle takes its own dependents and spares the ones another bundle also declares.
+ *
+ * The waiting happens in NODE, and that is not a style choice. One `evalInObsidian` closure is capped at
+ * ~30s by the transport, so a closure that both acts and waits can spend the cap on a slow emulator. Each
+ * wait is a `pollInObsidian` whose `poll` reads the vault and returns at once, and each settle is a
+ * Node-side `sleepInNode`.
+ */
+
+// Imported under a different name on purpose: a module-scope `sleep` shadows the Obsidian runtime global
+// that a serialized closure would otherwise reach for, and the failure is an opaque `ReferenceError` from
+// inside the closure rather than anything naming this import.
 import dedent from 'dedent';
-import { evalInObsidian } from 'obsidian-integration-testing';
+import { setTimeout as sleepInNode } from 'node:timers/promises';
+import {
+  evalInObsidian,
+  pollInObsidian
+} from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
   describe,
@@ -28,21 +46,32 @@ const BETA_CONTENT = dedent`
   Beta.\n
 `;
 
+const SETTLE_DELAY_IN_MS = 2000;
+const TEST_TIMEOUT_IN_MS = 120_000;
+
+/*
+ * A NODE-side budget, so the transport's per-eval cap does not bound it: what it covers is a series of
+ * short polls rather than one long closure. Generous on purpose — the emulator is the slow end, and what
+ * is waited on here lands in well under a second on a desktop.
+ */
+const WAIT_TIMEOUT_IN_MS = 30_000;
+
 describe('Deleting a bundle', () => {
-  it('should take its own dependents and spare the one another bundle also declares', async () => {
-    const result = await evalInObsidian({
-      async callback({ ALPHA_CONTENT: alphaContent, app, BETA_CONTENT: betaContent, lib }) {
-        const SETTLE_DELAY_IN_MS = 2000;
+  it('should take its own dependents and spare the one another bundle also declares', { timeout: TEST_TIMEOUT_IN_MS }, async () => {
+    const vaultPath = getTemporaryVault().path;
 
-        /*
-         * Under the transport's ~30s per-closure cap, not at it.
-         * Two waits and two settles share this one budget, so at 20_000 apiece the closure declared 44s.
-         * The eval is killed at the cap first and reported as a bare transport timeout.
-         * That names the harness rather than the wait that overran.
-         * What is waited on here lands in well under a second, so the smaller ceiling costs nothing.
-         */
-        const WAIT_TIMEOUT_IN_MS = 10_000;
-
+    await pollInObsidian({
+      input: {
+        ALPHA_CONTENT,
+        BETA_CONTENT
+      },
+      poll({ app }): boolean {
+        return ['DeleteTest/alpha.md', 'DeleteTestOther/beta.md'].every((path) => {
+          const file = app.vault.getFileByPath(path);
+          return !!file && !!app.metadataCache.getFileCache(file)?.frontmatter;
+        });
+      },
+      async start({ ALPHA_CONTENT: alphaContent, app, BETA_CONTENT: betaContent }): Promise<void> {
         async function ensureFolder(path: string): Promise<void> {
           try {
             await app.vault.createFolder(path);
@@ -67,42 +96,44 @@ describe('Deleting a bundle', () => {
         await create('DeleteTest/assets/diagram.png', 'diagram');
         await create('DeleteTest/alpha.md', alphaContent);
         await create('DeleteTestOther/beta.md', betaContent);
+      },
+      timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS,
+      timeoutMessage: 'both declarations never reached the metadata cache',
+      until: (areBothParsed: boolean): boolean => areBothParsed,
+      vaultPath
+    });
 
-        await lib.waitUntil({
-          message: 'both declarations to be parsed',
-          predicate: () => {
-            const alpha = app.vault.getFileByPath('DeleteTest/alpha.md');
-            const beta = app.vault.getFileByPath('DeleteTestOther/beta.md');
-            return !!alpha && !!beta
-              && !!app.metadataCache.getFileCache(alpha)?.frontmatter
-              && !!app.metadataCache.getFileCache(beta)?.frontmatter;
-          },
-          timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS
-        });
-        await sleep(SETTLE_DELAY_IN_MS);
+    await sleepInNode(SETTLE_DELAY_IN_MS);
 
+    await pollInObsidian({
+      async poll({ app }): Promise<boolean> {
+        return !await app.vault.adapter.exists('DeleteTest/assets/diagram.png');
+      },
+      async start({ app }): Promise<void> {
         const mainFile = app.vault.getAbstractFileByPath('DeleteTest/alpha.md');
-        if (mainFile) {
-          await app.fileManager.trashFile(mainFile);
+        if (!mainFile) {
+          throw new Error('The staged main file is missing: DeleteTest/alpha.md');
         }
 
-        await lib.waitUntil({
-          message: 'the dependent to go with its main file',
-          predicate: async () => !await app.vault.adapter.exists('DeleteTest/assets/diagram.png'),
-          timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS
-        });
-        await sleep(SETTLE_DELAY_IN_MS);
+        await app.fileManager.trashFile(mainFile);
+      },
+      timeoutInMilliseconds: WAIT_TIMEOUT_IN_MS,
+      timeoutMessage: 'the dependent never went with its main file',
+      until: (isDependentGone: boolean): boolean => isDependentGone,
+      vaultPath
+    });
 
+    // The shared dependent staying is a negative nothing can wait for, so a wrong deletion gets time to land.
+    await sleepInNode(SETTLE_DELAY_IN_MS);
+
+    const result = await evalInObsidian({
+      async callback({ app }) {
         return {
           hasOwnDependent: await app.vault.adapter.exists('DeleteTest/assets/diagram.png'),
           hasSharedDependent: await app.vault.adapter.exists('DeleteTestShared/logo.png')
         };
       },
-      input: {
-        ALPHA_CONTENT,
-        BETA_CONTENT
-      },
-      vaultPath: getTemporaryVault().path
+      vaultPath
     });
 
     expect(result.hasOwnDependent).toBe(false);

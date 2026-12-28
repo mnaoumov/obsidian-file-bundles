@@ -2,7 +2,7 @@
 
 ## 3.4.0
 
-This release has 1 new feature, 3 fixes and 3 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+This release has 1 new feature, 3 fixes, 2 improvements and 3 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
 
 ### New
 
@@ -11,8 +11,13 @@ This release has 1 new feature, 3 fixes and 3 documentation changes. 6 maintenan
 ### Fixed
 
 - **settings:** never save the defaults over settings that could not be read
-- **notices:** keep plugin notices until read, close update notice on any button
+- **delete:** never lose a file that cannot be put back when deleting a bundle fails halfway
 - **manifest:** give manifest.json the README's one-line description
+
+### Improved
+
+- **notices:** hide informative notices, the update notice included, by themselves after 10 seconds
+- **notices:** close the update notice on any of its buttons, and fit them on one line
 
 ### Documentation
 

@@ -231,9 +231,15 @@ export class FileBundlesComponent extends ComponentEx {
    * Deliberately not a second implementation of the propagation: the vault's `delete` is what the
    * operations component already listens for, so a bundle deleted from this command and one deleted by any
    * other means take exactly the same route.
+   *
+   * Obsidian does not throw when the system trash refuses the file: it shows its own notice and leaves the
+   * file in place. So the deletion is announced only when the main file is really gone.
    */
   private async deleteBundle(declaration: BundleDeclaration): Promise<void> {
-    await trashSafe(this.app, declaration.mainPath);
+    if (!await trashSafe(this.app, declaration.mainPath)) {
+      return;
+    }
+
     this.pluginNoticeComponent.showNotice(`deleted the bundle of ${declaration.mainPath}`);
   }
 

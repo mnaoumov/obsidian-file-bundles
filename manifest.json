@@ -6,6 +6,6 @@
   "id": "file-bundles",
   "isDesktopOnly": false,
   "name": "File Bundles",
-  "version": "3.3.0",
-  "minAppVersion": "1.15.1"
+  "version": "3.4.0",
+  "minAppVersion": "1.16.2"
 }

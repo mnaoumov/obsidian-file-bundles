@@ -23,7 +23,7 @@ Open `Trip note.md` and run the command below. It reports the bundle the active 
 
 For the report bundle, open the sidecar `Report/Quarterly report.md` rather than `report.html` — Obsidian cannot open an HTML file, so the sidecar is the only half of that pair you can stand on. Every command works from it, and reports the bundle it declares. Finding it took no naming convention: a sidecar is marked by its `file-bundles` key, so it is free to be called whatever suits the note — and calling it `report.html.md` would have been worse than useless, painting a second row labelled `report` beside the main file with nothing on screen to tell the two apart.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show the bundle of the active file
 ---
@@ -36,7 +36,7 @@ Manual equivalent: run the Command Palette entry `File Bundles: Show the bundle 
 
 Deleting a bundle deletes its main file and everything the declaration names — except anything another bundle also claims, which is left alone.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Delete the bundle of the active file
 ---
@@ -51,7 +51,7 @@ This is the same route a bundle takes when you delete its main file any other wa
 
 Duplicating copies the main file, the note that declares it, and every dependent anchored to it with `./` — and then rewrites the copy's declaration, so the duplicate names its own files rather than the original's. A rooted `/…` member is shared instead of copied: it states a home of its own, so both bundles point at the same file.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Duplicate the bundle of the active file
 ---

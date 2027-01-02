@@ -11,7 +11,7 @@ A bundle is **locked** by default. Locked is what makes it behave as one thing:
 
 Open `Materials/01 Bundles/Trip note.md` and unlock it. Watch `Trip assets` appear in the File Explorer.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Lock or unlock the bundle of the active file
 ---
